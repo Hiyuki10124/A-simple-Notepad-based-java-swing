@@ -1,0 +1,9 @@
+/bin/
+/build/
+/dist/
+/nbproject/private/
+*.class
+*.dll
+*.so
+/charset.txt
+/ParsedResult.data
