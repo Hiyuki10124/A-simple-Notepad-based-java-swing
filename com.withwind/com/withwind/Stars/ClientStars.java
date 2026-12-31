@@ -1,26 +1,20 @@
 package com.withwind.Stars;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.awt.EventQueue;
+import java.nio.file.Path;
+import javax.swing.UIManager;
 
-public class ClientStars {
-	
-	
-	public static void main(String[] args) {
-		
-		Stars class_$;
-		
-		
-		Logger errlog = Logger.getLogger("com.withwind.Stars.Stars");
-		if(args.length == 1)
-			class_$ = new Stars(args[0]);
-		else class_$ = new Stars();
-		
-		errlog.log(Level.INFO,class_$.toString());
-		
-		
-		
-	}
-	
-	
+public final class ClientStars {
+    private ClientStars() {}
+
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ignored) {
+                // Keep Swing's default look and feel.
+            }
+            new Stars().show(args.length == 0 ? null : Path.of(args[0]));
+        });
+    }
 }

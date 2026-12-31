@@ -1,60 +1,70 @@
-# Stars 1.6
+# Stars · JDK 21
 
-<img src="com.withwind/com/withwind/Stars/YYDS.jpg" align="right" width="96" alt="Stars 窗口图标">
+<img src="com.withwind/com/withwind/Stars/YYDS.jpg" align="right" width="88" alt="Stars 图标">
 
-Stars 是一个用 Java Swing 写的中文记事本，保留了 2022 年的学习项目原貌。除了文本编辑器，仓库里还有用 C/C++ 读写文件的 JNI 实验，以及自定义类加载器和 Java 字节码解析工具。
-
-项目的来历写在「关于 Stars」里。
+Stars 是 YuLiWind 在 2022 年写的中文 Swing 记事本。这个分支保留了原来的图标、字体预览和「关于」里的那句故事，重新实现了文件读写和编辑流程。
 
 > 因误删源码一怒之下重写的版本。
 
-> [!WARNING]
-> **请用文件副本体验。** 打开已有文件后，按 Ctrl+S 不会写回修改。关闭窗口时，即使选择「取消」，程序也会退出。请先把需要保留的内容复制到其他编辑器中保存。
+[原版 Stars 1.6](https://github.com/Hiyuki10124/A-simple-Notepad-based-java-swing/tree/main) 保留在 `main`。本页对应 `refactor/jdk21`。
 
-## 可以试试
+## 快速开始
 
-- 在「编码」菜单中选择 GBK、UTF-8 或 Unicode，再打开对应编码的文本文件。默认使用 GBK，切换编码不会重新读取已打开的文件。
-- 在「编辑」菜单中打开查找与替换，选择向上或向下查找，也可以区分大小写。
-- 右键打开编辑菜单，剪切、复制、粘贴或在文末追加当前时间。
-- 在「格式」菜单中调整字体、字形和字号，或开启自动换行。
-- 打开文件后，在「查看」菜单中显示状态栏，查看系统名称、文件大小、路径和编码。
+使用 JDK 21，确保 `java`、`javac`、`jar` 都在 PATH 中。无需安装第三方依赖或 JNI 动态库。
 
-## 运行
-
-在有图形桌面的环境中安装 JDK 21。以下命令使用 Windows PowerShell，已在 JDK 21.0.7 下验证编译。
+在 Windows PowerShell 中运行
 
 ~~~powershell
-git clone https://github.com/Hiyuki10124/A-simple-Notepad-based-java-swing.git
+git clone --branch refactor/jdk21 https://github.com/Hiyuki10124/A-simple-Notepad-based-java-swing.git
 Set-Location A-simple-Notepad-based-java-swing
-
-$src = "com.withwind/com/withwind/Stars"
-javac -encoding UTF-8 -sourcepath com.withwind -d bin "$src/ClientStars.java"
-Copy-Item "$src/YYDS.jpg" "bin/com/withwind/Stars/"
-java -cp bin com.withwind.Stars.ClientStars
+.\build.ps1 -Run
 ~~~
 
-请保留复制图标的步骤。程序启动时会从类路径加载 `YYDS.jpg`，而 `javac` 只会编译 Java 源文件。
+已有本地仓库时，切换到 `refactor/jdk21` 后直接执行最后一行即可。构建产物是 `dist/Stars.jar`。下次可直接运行，也可以指定一个已存在的文件。
 
-- **编译警告**　原版 [module-info.java](com.withwind/module-info.java) 在两条 `opens` 声明中把包名 `com.withwind.utils` 当作模块名，因此会出现两条警告。上面的命令仍可完成编译。
-- **本地库提示**　仓库保留了 [JNI 源码](Native/)，未包含预编译的动态库。启动时若提示缺少 Stars 动态链接库，关闭提示后使用默认的 Java 模式即可。
-- **使用 Eclipse**　通过 *File → Import → Existing Projects into Workspace* 导入仓库根目录，运行 `ClientStars`。原工程的编译级别为 Java 18。
+~~~powershell
+java -jar dist/Stars.jar
+java -jar dist/Stars.jar "C:\Notes\日记.txt"
+~~~
+
+在 Eclipse 中导入现有工程，选用 JDK 21，运行 [ClientStars](com.withwind/com/withwind/Stars/ClientStars.java)。旧入口 `Client` 和仓库中的字节码、JNI 实验不参与编辑器启动。
+
+## 使用
+
+| 操作 | 快捷键 |
+| --- | --- |
+| 新建、打开、保存、另存为 | Ctrl+N、Ctrl+O、Ctrl+S、Ctrl+Shift+S |
+| 撤销、重做 | Ctrl+Z、Ctrl+Y |
+| 查找、替换 | Ctrl+F、Ctrl+H |
+| 插入当前时间 | F5 |
+| 退出 | Ctrl+Q |
+
+- 标题前的星号表示有未保存的修改。新建、打开和退出都会检查修改。选择保存时，程序会等待写入成功，取消或写入失败则保留当前文档。
+- 文件在外部被修改或删除后，再次保存需要确认。写入时先在目标目录生成临时文件，文件系统支持时采用原子替换。因此需要目标目录的写入权限。
+- 打开时优先识别 UTF-8 和 UTF-16 的 BOM，无 BOM 时先尝试 UTF-8，再尝试 GBK。自动判断可能有歧义，出现乱码时请在打开对话框中指定编码重新打开。
+- 新文档默认 UTF-8。「保存编码」控制下次写入的编码。若文字无法用所选编码表示，程序会中止保存并提示更换编码。
+- 保留 LF、CRLF 或 CR 换行习惯，不自动补末尾换行。混合换行的文件编辑后会统一采用第一处换行的格式。
+- 查找和替换按字面匹配，支持区分大小写、向上查找和整篇替换。一次「全部替换」可以一次撤销。
+- 「格式」可切换自动换行或选择字体。状态栏显示行列、编码、换行格式和上次保存的字节数。窗口位置、字体及显示选项保存在当前用户的偏好设置中。
+
+## 构建与测试
+
+~~~powershell
+.\build.ps1           # 编译并生成 JAR
+.\build.ps1 -Test     # 无界面测试
+.\build.ps1 -GuiTest  # 同时运行 Swing 窗口测试，需要桌面环境
+~~~
+
+[编辑器测试](tests/EditorTest.java) 使用临时文件检查编码往返、换行、查找替换、撤销、覆盖冲突及保存失败后的行为。[窗口测试](tests/WindowTest.java) 验证启动参数、图标、菜单、快捷键、保存与关闭。
 
 ## 源码导览
 
-| 文件或目录 | 内容 |
+| 代码 | 职责 |
 | --- | --- |
-| [ClientStars.java](com.withwind/com/withwind/Stars/ClientStars.java) | 程序入口，创建编辑器窗口 |
-| [Stars.java](com.withwind/com/withwind/Stars/Stars.java) | 菜单、编辑区、查找替换、后台读写和窗口设置 |
-| [MQFontChooser.java](com.withwind/com/withwind/Stars/MQFontChooser.java) | 自定义字体选择对话框 |
-| [Client.java](com.withwind/com/withwind/Stars/Client.java) | 已弃用的启动器，使用自定义类加载器和反射 |
-| [utils/](com.withwind/com/withwind/utils/) | 文件读写工具、类加载器和字节码解析实验 |
-| [Native/](Native/) | C、C++ 源文件和 JNI 头文件 |
+| [Stars](com.withwind/com/withwind/Stars/Stars.java) | 中文菜单、窗口、状态栏、文件选择和确认对话框 |
+| [EditorSession](com.withwind/com/withwind/Stars/EditorSession.java) | 管理文档、撤销历史和保存流程，用 Java 21 虚拟线程执行文件任务，回到 Swing 事件线程更新界面 |
+| [TextFiles](com.withwind/com/withwind/Stars/TextFiles.java) | 编解码、换行、磁盘版本检查和文件替换 |
+| [Search](com.withwind/com/withwind/Stars/Search.java) 与 [FindDialog](com.withwind/com/withwind/Stars/FindDialog.java) | 文本匹配和查找替换窗口 |
+| [MQFontChooser](com.withwind/com/withwind/Stars/MQFontChooser.java) | 字体、字形、中文字号和实时预览 |
 
-## 其他已知问题
-
-- 另存为时，程序会检查目标文件是否可写，导致全新的文件名无法通过检查。
-- 通过按键判断文档是否修改，可能漏掉空格、换行或右键粘贴。新建或打开文件前也没有保存提醒。
-- 撤销菜单尚未绑定操作，自动换行开启后无法关闭。
-- ASCII 菜单项误写为 `ACSII`，选择后会触发编码异常。
-
-[查看原始源码提交](https://github.com/Hiyuki10124/A-simple-Notepad-based-java-swing/commit/800ec61c9ae6068d27f5e9650e65ddb682ebec39)
+编辑器将整个文件读入内存，并保留上一次的磁盘内容用于冲突检查，适合普通文本文件。
